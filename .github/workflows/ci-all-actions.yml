@@ -33,7 +33,7 @@ jobs:
           fetch-depth: 2
 
       - name: Setup MATLAB
-        uses: matlab-actions/setup-matlab@v2
+        uses: matlab-actions/setup-matlab@v3
         with:
           release: ${{ env.MATLAB_RELEASE }}
           products: >
@@ -64,7 +64,7 @@ jobs:
 
       # Demonstrates: matlab-actions/run-command
       - name: Run Model Standards Check via run-command
-        uses: matlab-actions/run-command@v2
+        uses: matlab-actions/run-command@v3
         with:
           command: |
             openProject(pwd);
@@ -102,7 +102,7 @@ jobs:
           fetch-depth: 2
 
       - name: Setup MATLAB
-        uses: matlab-actions/setup-matlab@v2
+        uses: matlab-actions/setup-matlab@v3
         with:
           release: ${{ env.MATLAB_RELEASE }}
           products: >
@@ -127,7 +127,7 @@ jobs:
 
       # Demonstrates: matlab-actions/run-tests
       - name: Run Simulink Tests via run-tests
-        uses: matlab-actions/run-tests@v2
+        uses: matlab-actions/run-tests@v3
         with:
           select-by-folder: |
             01_System_Model/Tests
@@ -162,7 +162,7 @@ jobs:
           fetch-depth: 2
 
       - name: Setup MATLAB
-        uses: matlab-actions/setup-matlab@v2
+        uses: matlab-actions/setup-matlab@v3
         with:
           release: ${{ env.MATLAB_RELEASE }}
           products: >
@@ -194,22 +194,22 @@ jobs:
       # Demonstrates: matlab-actions/run-build
       # Executes tasks defined in buildfile.m
       - name: Run Build - Check Standards
-        uses: matlab-actions/run-build@v2
+        uses: matlab-actions/run-build@v3
         with:
           tasks: checkModelingStandards
 
       - name: Run Build - Run Tests
-        uses: matlab-actions/run-build@v2
+        uses: matlab-actions/run-build@v3
         with:
           tasks: runTests
 
       - name: Run Build - Generate Code
-        uses: matlab-actions/run-build@v2
+        uses: matlab-actions/run-build@v3
         with:
           tasks: generateCode
 
       - name: Run Build - Full Pipeline (all tasks)
-        uses: matlab-actions/run-build@v2
+        uses: matlab-actions/run-build@v3
         with:
           tasks: generateReport
           build-options: -continueOnFailure

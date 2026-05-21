@@ -5,7 +5,7 @@
 version: 2.1
 
 orbs:
-  matlab: mathworks/matlab@1
+  matlab: mathworks/matlab@1.10.0
 
 workflows:
   ev-launchmode-ci:

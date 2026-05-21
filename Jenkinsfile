@@ -1,6 +1,7 @@
 
 // Jenkinsfile demonstrating ALL MATLAB Jenkins plugin build steps:
 //   runMATLABCommand, runMATLABTests, runMATLABBuild
+// Requires: MATLAB Plugin for Jenkins (jenkinsci/matlab-plugin)
 
 pipeline {
     agent any
