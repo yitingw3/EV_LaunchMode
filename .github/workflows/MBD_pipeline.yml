@@ -704,7 +704,7 @@ jobs:
           ${{ !cancelled() }}
 
         uses:
-          actions/upload-artifact@v4
+          actions/upload-artifact@v6.0.0
 
         with:
           name:
@@ -861,7 +861,7 @@ jobs:
           ${{ !cancelled() }}
 
         uses:
-          actions/upload-artifact@v4
+          actions/upload-artifact@v6.0.0
 
         with:
           name:
@@ -1019,7 +1019,7 @@ jobs:
           ${{ !cancelled() }}
 
         uses:
-          actions/upload-artifact@v4
+          actions/upload-artifact@v6.0.0
 
         with:
           name:
@@ -1217,7 +1217,7 @@ jobs:
           ${{ !cancelled() }}
 
         uses:
-          actions/upload-artifact@v4
+          actions/upload-artifact@v6.0.0
 
         with:
           name:
