@@ -30,6 +30,9 @@ workflow:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" &&
           $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
 
+    # Allow manual trigger on any branch via web UI
+    - if: $CI_PIPELINE_SOURCE == "web"
+
     # Block everything else
     - when: never
 
