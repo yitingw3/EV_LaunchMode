@@ -1,0 +1,174 @@
+
+# CircleCI pipeline demonstrating ALL mathworks/matlab orb commands:
+#   install, run-command, run-tests, run-build
+
+version: 2.1
+
+orbs:
+  matlab: mathworks/matlab@1
+
+workflows:
+  ev-launchmode-ci:
+    jobs:
+      - run-command-job
+      - run-tests-job
+      - run-build-job:
+          requires:
+            - run-command-job
+            - run-tests-job
+
+jobs:
+  # Job 1: Demonstrates matlab/run-command
+  run-command-job:
+    machine:
+      image: ubuntu-2404:current
+    resource_class: large
+    steps:
+      - checkout
+
+      # Demonstrates: matlab/install
+      - matlab/install:
+          release: R2025b
+          products: >-
+            Simulink
+            Stateflow
+            Simulink_Test
+            Simulink_Coverage
+            Simulink_Check
+            CI/CD_Automation_for_Simulink_Check
+            MATLAB_Coder
+            Simulink_Coder
+            Embedded_Coder
+            Simscape
+            Simscape_Electrical
+            Simscape_Battery
+            Simulink_Report_Generator
+            MATLAB_Report_Generator
+            AUTOSAR_Blockset
+            Powertrain_Blockset
+            System_Composer
+
+      - run:
+          name: Start Display Server
+          command: |
+            sudo apt-get install -y xvfb
+            Xvfb :99 &
+          background: true
+
+      # Demonstrates: matlab/run-command
+      - matlab/run-command:
+          command: |
+            openProject(pwd);
+            runprocess( ...
+                Tasks = {'padv.builtin.task.RunModelStandards|sl_model_file|EV_2Motor_Controllers|02_BMS_Models/BMS_Software.slx', ...
+                         'padv.builtin.task.RunModelStandards|sl_model_file|EV_2Motor_Controllers|03_VCU_Models/VCU_Software.slx'}, ...
+                Process = 'CIPipeline', ...
+                Force = false, ...
+                ExitInBatchMode = false, ...
+                RerunFailedTasks = true, ...
+                RerunErroredTasks = true, ...
+                GenerateJUnitForProcess = true);
+
+      - store_artifacts:
+          path: PA_Results
+          destination: model-standards-results
+
+      - store_test_results:
+          path: PA_Results/junit
+
+  # Job 2: Demonstrates matlab/run-tests
+  run-tests-job:
+    machine:
+      image: ubuntu-2404:current
+    resource_class: large
+    steps:
+      - checkout
+
+      - matlab/install:
+          release: R2025b
+          products: >-
+            Simulink
+            Stateflow
+            Simulink_Test
+            Simulink_Coverage
+            Simulink_Check
+            Simscape
+            Simscape_Electrical
+            Simscape_Battery
+            AUTOSAR_Blockset
+            Powertrain_Blockset
+            System_Composer
+
+      - run:
+          name: Start Display Server
+          command: |
+            sudo apt-get install -y xvfb
+            Xvfb :99 &
+          background: true
+
+      # Demonstrates: matlab/run-tests
+      - matlab/run-tests:
+          select-by-folder: "01_System_Model/Tests:02_BMS_Models/Tests:03_VCU_Models/Tests"
+          source-folder: "01_System_Model:02_BMS_Models:03_VCU_Models"
+          test-results-junit: test-results/results.xml
+          code-coverage-cobertura: test-results/coverage.xml
+
+      - store_test_results:
+          path: test-results
+
+      - store_artifacts:
+          path: test-results
+          destination: test-results
+
+  # Job 3: Demonstrates matlab/run-build
+  run-build-job:
+    machine:
+      image: ubuntu-2404:current
+    resource_class: large
+    steps:
+      - checkout
+
+      - matlab/install:
+          release: R2025b
+          products: >-
+            Simulink
+            Stateflow
+            Simulink_Test
+            Simulink_Coverage
+            Simulink_Check
+            CI/CD_Automation_for_Simulink_Check
+            MATLAB_Coder
+            Simulink_Coder
+            Embedded_Coder
+            Simscape
+            Simscape_Electrical
+            Simscape_Battery
+            Simulink_Report_Generator
+            MATLAB_Report_Generator
+            AUTOSAR_Blockset
+            Powertrain_Blockset
+            System_Composer
+
+      - run:
+          name: Start Display Server
+          command: |
+            sudo apt-get install -y xvfb
+            Xvfb :99 &
+          background: true
+
+      # Demonstrates: matlab/run-build
+      - matlab/run-build:
+          tasks: generateReport
+          build-options: -continueOnFailure
+
+      - store_artifacts:
+          path: PA_Results
+          destination: build-results
+
+      - store_artifacts:
+          path: GeneratedArtifacts
+          destination: generated-code
+
+      - store_artifacts:
+          path: ProcessAdvisorReport.pdf
+          destination: padv-report

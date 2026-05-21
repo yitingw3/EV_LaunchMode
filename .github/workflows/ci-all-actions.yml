@@ -1,0 +1,225 @@
+
+# CI pipeline demonstrating ALL matlab-actions: setup-matlab, run-command, run-tests, run-build
+# This workflow exercises every GitHub Action provided by MathWorks.
+
+name: CI - All MATLAB Actions
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  checks: write
+  contents: read
+
+env:
+  MATLAB_RELEASE: R2025b
+
+jobs:
+  # Job 1: Demonstrates matlab-actions/run-command
+  run-command:
+    name: "Run MATLAB Command"
+    runs-on: ubuntu-latest
+    environment: myMATLABenv
+    env:
+      MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Setup MATLAB
+        uses: matlab-actions/setup-matlab@v2
+        with:
+          release: ${{ env.MATLAB_RELEASE }}
+          products: >
+            Simulink
+            Stateflow
+            Simulink_Test
+            Simulink_Coverage
+            Simulink_Check
+            CI/CD_Automation_for_Simulink_Check
+            MATLAB_Coder
+            Simulink_Coder
+            Embedded_Coder
+            Simscape
+            Simscape_Electrical
+            Simscape_Battery
+            Simulink_Report_Generator
+            MATLAB_Report_Generator
+            AUTOSAR_Blockset
+            Powertrain_Blockset
+            System_Composer
+          cache: true
+
+      - name: Start Display Server
+        run: |
+          sudo apt-get install -y xvfb
+          Xvfb :99 &
+          echo "DISPLAY=:99" >> $GITHUB_ENV
+
+      # Demonstrates: matlab-actions/run-command
+      - name: Run Model Standards Check via run-command
+        uses: matlab-actions/run-command@v2
+        with:
+          command: |
+            openProject(pwd);
+            runprocess( ...
+                Tasks = {'padv.builtin.task.RunModelStandards|sl_model_file|EV_2Motor_Controllers|02_BMS_Models/BMS_Software.slx', ...
+                         'padv.builtin.task.RunModelStandards|sl_model_file|EV_2Motor_Controllers|03_VCU_Models/VCU_Software.slx'}, ...
+                Process = 'CIPipeline', ...
+                Force = false, ...
+                ExitInBatchMode = false, ...
+                RerunFailedTasks = true, ...
+                RerunErroredTasks = true, ...
+                GenerateJUnitForProcess = true);
+
+      - name: Upload Command Artifacts
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-command-artifacts
+          path: |
+            PA_Results/BMS_Software/model_standards_results
+            PA_Results/VCU_Software/model_standards_results
+            PA_Results/junit/*.xml
+
+  # Job 2: Demonstrates matlab-actions/run-tests
+  run-tests:
+    name: "Run MATLAB Tests"
+    runs-on: ubuntu-latest
+    environment: myMATLABenv
+    env:
+      MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Setup MATLAB
+        uses: matlab-actions/setup-matlab@v2
+        with:
+          release: ${{ env.MATLAB_RELEASE }}
+          products: >
+            Simulink
+            Stateflow
+            Simulink_Test
+            Simulink_Coverage
+            Simulink_Check
+            Simscape
+            Simscape_Electrical
+            Simscape_Battery
+            AUTOSAR_Blockset
+            Powertrain_Blockset
+            System_Composer
+          cache: true
+
+      - name: Start Display Server
+        run: |
+          sudo apt-get install -y xvfb
+          Xvfb :99 &
+          echo "DISPLAY=:99" >> $GITHUB_ENV
+
+      # Demonstrates: matlab-actions/run-tests
+      - name: Run Simulink Tests via run-tests
+        uses: matlab-actions/run-tests@v2
+        with:
+          select-by-folder: |
+            01_System_Model/Tests
+            02_BMS_Models/Tests
+            03_VCU_Models/Tests
+          test-results-junit: test-results/results.xml
+          test-results-pdf: test-results/results.pdf
+          code-coverage-cobertura: test-results/coverage.xml
+          source-folder: |
+            01_System_Model
+            02_BMS_Models
+            03_VCU_Models
+
+      - name: Upload Test Results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-tests-artifacts
+          path: test-results/
+
+  # Job 3: Demonstrates matlab-actions/run-build
+  run-build:
+    name: "Run MATLAB Build"
+    runs-on: ubuntu-latest
+    environment: myMATLABenv
+    env:
+      MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Setup MATLAB
+        uses: matlab-actions/setup-matlab@v2
+        with:
+          release: ${{ env.MATLAB_RELEASE }}
+          products: >
+            Simulink
+            Stateflow
+            Simulink_Test
+            Simulink_Coverage
+            Simulink_Check
+            CI/CD_Automation_for_Simulink_Check
+            MATLAB_Coder
+            Simulink_Coder
+            Embedded_Coder
+            Simscape
+            Simscape_Electrical
+            Simscape_Battery
+            Simulink_Report_Generator
+            MATLAB_Report_Generator
+            AUTOSAR_Blockset
+            Powertrain_Blockset
+            System_Composer
+          cache: true
+
+      - name: Start Display Server
+        run: |
+          sudo apt-get install -y xvfb
+          Xvfb :99 &
+          echo "DISPLAY=:99" >> $GITHUB_ENV
+
+      # Demonstrates: matlab-actions/run-build
+      # Executes tasks defined in buildfile.m
+      - name: Run Build - Check Standards
+        uses: matlab-actions/run-build@v2
+        with:
+          tasks: checkModelingStandards
+
+      - name: Run Build - Run Tests
+        uses: matlab-actions/run-build@v2
+        with:
+          tasks: runTests
+
+      - name: Run Build - Generate Code
+        uses: matlab-actions/run-build@v2
+        with:
+          tasks: generateCode
+
+      - name: Run Build - Full Pipeline (all tasks)
+        uses: matlab-actions/run-build@v2
+        with:
+          tasks: generateReport
+          build-options: -continueOnFailure
+
+      - name: Upload Build Artifacts
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-build-artifacts
+          path: |
+            PA_Results/
+            GeneratedArtifacts/
+            ProcessAdvisorReport.pdf
