@@ -114,9 +114,8 @@ jobs:
 
     runs-on:
       ubuntu-latest
-    environment: myMATLABenv
     env:
-      MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }} # Uses environment secret
+      MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }}
 
     steps:
       - name:
@@ -225,9 +224,8 @@ jobs:
 
     runs-on:
       ubuntu-latest
-    environment: myMATLABenv
     env:
-      MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }} # Uses environment secret
+      MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }}
 
     steps:
       - name:
@@ -350,9 +348,8 @@ jobs:
 
     runs-on:
       ubuntu-latest
-    environment: myMATLABenv
     env:
-      MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }} # Uses environment secret
+      MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }}
 
     steps:
       - name:
@@ -475,9 +472,8 @@ jobs:
 
     runs-on:
       ubuntu-latest
-    environment: myMATLABenv
     env:
-      MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }} # Uses environment secret
+      MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }}
 
     steps:
       - name:
@@ -596,9 +592,8 @@ jobs:
 
     runs-on:
       ubuntu-latest
-    environment: myMATLABenv
     env:
-      MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }} # Uses environment secret
+      MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }}
 
     steps:
       - name:
@@ -730,9 +725,8 @@ jobs:
 
     runs-on:
       ubuntu-latest
-    environment: myMATLABenv
     env:
-      MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }} # Uses environment secret
+      MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }}
 
     steps:
       - name:
@@ -887,9 +881,8 @@ jobs:
 
     runs-on:
       ubuntu-latest
-    environment: myMATLABenv
     env:
-      MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }} # Uses environment secret
+      MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }}
 
     steps:
       - name:
@@ -1047,9 +1040,8 @@ jobs:
 
     runs-on:
       ubuntu-latest
-    environment: myMATLABenv
     env:
-      MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }} # Uses environment secret
+      MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }}
 
     steps:
       - name:

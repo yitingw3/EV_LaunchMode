@@ -23,7 +23,6 @@ jobs:
   run-command:
     name: "Run MATLAB Command"
     runs-on: ubuntu-latest
-    environment: myMATLABenv
     env:
       MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }}
 
@@ -92,7 +91,6 @@ jobs:
   run-tests:
     name: "Run MATLAB Tests"
     runs-on: ubuntu-latest
-    environment: myMATLABenv
     env:
       MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }}
 
@@ -152,7 +150,6 @@ jobs:
   run-build:
     name: "Run MATLAB Build"
     runs-on: ubuntu-latest
-    environment: myMATLABenv
     env:
       MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }}
 
