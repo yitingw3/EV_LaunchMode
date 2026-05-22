@@ -1,0 +1,153 @@
+
+# Bamboo pipeline demonstrating ALL MATLAB Bamboo plugin tasks:
+#   Run MATLAB Command, Run MATLAB Tests, Run MATLAB Build
+# Requires: MATLAB Bamboo Plugin v2.0.1+
+# Note: Bamboo Specs YAML requires the Bamboo Specs plugin to be installed.
+
+---
+version: 2
+
+plan:
+  project-key: EVLM
+  key: CIALL
+  name: "EV LaunchMode - All MATLAB Actions"
+
+stages:
+  - Run MATLAB Command:
+      jobs:
+        - Run Model Standards
+
+  - Run MATLAB Tests:
+      jobs:
+        - Run Simulink Tests
+
+  - Run MATLAB Build:
+      jobs:
+        - Run Build Pipeline
+
+Run Model Standards:
+  tasks:
+    - checkout:
+        force-clean-build: false
+        description: Checkout source code
+
+    # Demonstrates: Run MATLAB Command task
+    - script:
+        interpreter: AUTO
+        description: Start Display Server
+        scripts:
+          - |
+            sudo apt-get install -y xvfb
+            Xvfb :99 &
+            export DISPLAY=:99
+
+    - matlab-command:
+        description: "Run Model Standards Check"
+        command: |
+          openProject(pwd);
+          runprocess( ...
+              Tasks = {'padv.builtin.task.RunModelStandards|sl_model_file|EV_2Motor_Controllers|02_BMS_Models/BMS_Software.slx', ...
+                       'padv.builtin.task.RunModelStandards|sl_model_file|EV_2Motor_Controllers|03_VCU_Models/VCU_Software.slx'}, ...
+              Process = 'CIPipeline', ...
+              Force = false, ...
+              ExitInBatchMode = false, ...
+              RerunFailedTasks = true, ...
+              RerunErroredTasks = true, ...
+              GenerateJUnitForProcess = true);
+
+  final-tasks:
+    - test-parser:
+        type: junit
+        test-results: "PA_Results/junit/*.xml"
+
+  artifacts:
+    - name: Model Standards Results
+      location: PA_Results
+      pattern: "**/*"
+      shared: true
+
+Run Simulink Tests:
+  tasks:
+    - checkout:
+        force-clean-build: false
+        description: Checkout source code
+
+    - script:
+        interpreter: AUTO
+        description: Start Display Server
+        scripts:
+          - |
+            sudo apt-get install -y xvfb
+            Xvfb :99 &
+            export DISPLAY=:99
+
+    # Demonstrates: Run MATLAB Tests task
+    - matlab-tests:
+        description: "Run Simulink Tests"
+        select-by-folder: |
+          01_System_Model/Tests
+          02_BMS_Models/Tests
+          03_VCU_Models/Tests
+        source-folder: |
+          01_System_Model
+          02_BMS_Models
+          03_VCU_Models
+        test-results-junit: "test-results/results.xml"
+        code-coverage-cobertura: "test-results/coverage.xml"
+
+  final-tasks:
+    - test-parser:
+        type: junit
+        test-results: "test-results/results.xml"
+
+  artifacts:
+    - name: Test Results
+      location: test-results
+      pattern: "**/*"
+      shared: true
+
+Run Build Pipeline:
+  tasks:
+    - checkout:
+        force-clean-build: false
+        description: Checkout source code
+
+    - artifact-download:
+        description: Download previous artifacts
+        source-plan: EVLM-CIALL
+
+    - script:
+        interpreter: AUTO
+        description: Start Display Server
+        scripts:
+          - |
+            sudo apt-get install -y xvfb
+            Xvfb :99 &
+            export DISPLAY=:99
+
+    # Demonstrates: Run MATLAB Build task
+    - matlab-build:
+        description: "Run Full Build Pipeline"
+        tasks: "generateReport"
+        build-options: "-continueOnFailure"
+
+  final-tasks:
+    - test-parser:
+        type: junit
+        test-results: "PA_Results/junit/*.xml"
+
+  artifacts:
+    - name: Build Results
+      location: PA_Results
+      pattern: "**/*"
+      shared: true
+
+    - name: Generated Code
+      location: GeneratedArtifacts
+      pattern: "**/*"
+      shared: true
+
+    - name: PADV Report
+      location: .
+      pattern: "ProcessAdvisorReport.pdf"
+      shared: true

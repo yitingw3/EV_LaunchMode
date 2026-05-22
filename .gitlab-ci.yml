@@ -1,4 +1,13 @@
+# GitLab CI/CD pipeline for EV_LaunchMode
+# Demonstrates usage of MATLAB in GitLab CI via:
+#   1. Direct matlab -batch commands (legacy/on-prem approach)
+#   2. run-matlab-command, run-matlab-tests, run-matlab-build scripts
+#      (for runners with MATLAB pre-installed or Docker images)
+#
+# For GitLab CI templates, see: https://gitlab.com/matlab-ci/templates
+
 stages:
+  - setup
   - Check_Modeling_Standards
   - Generate_Model_Comparison
   - Generate_Simulink_Web_View
@@ -7,6 +16,8 @@ stages:
   - Generate_Code
   - Zip_Up_Generated_Code_and_Details
   - Generate_PADV_Report
+  - run_matlab_tests
+  - run_matlab_build
 
 # Limit pipeline to specific branches globally
 workflow:
@@ -18,6 +29,9 @@ workflow:
     # Run for merge request pipelines when the MR targets main
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" &&
           $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+
+    # Allow manual trigger on any branch via web UI
+    - if: $CI_PIPELINE_SOURCE == "web"
 
     # Block everything else
     - when: never
@@ -381,4 +395,63 @@ Collect_Artifacts:
       90 days
 
 
+# ============================================================================
+# Additional jobs demonstrating run-matlab-tests and run-matlab-build scripts
+# These use the MATLAB GitLab CI helper scripts available at:
+# https://github.com/mathworks/matlab-gitlab-ci-template
+# ============================================================================
+
+# Demonstrates: run-matlab-tests (equivalent to matlab-actions/run-tests)
+Run_MATLAB_Tests:
+  stage: run_matlab_tests
+
+  tags:
+    - on-prem
+
+  script:
+    - |
+      run-matlab-tests \
+        --select-by-folder "01_System_Model/Tests:02_BMS_Models/Tests:03_VCU_Models/Tests" \
+        --source-folder "01_System_Model:02_BMS_Models:03_VCU_Models" \
+        --test-results-junit "test-results/results.xml" \
+        --code-coverage-cobertura "test-results/coverage.xml"
+
+  artifacts:
+    paths:
+      - test-results/
+
+    reports:
+      junit:
+        - test-results/results.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: test-results/coverage.xml
+
+    expire_in:
+      90 days
+
+
+# Demonstrates: run-matlab-build (equivalent to matlab-actions/run-build)
+Run_MATLAB_Build:
+  stage: run_matlab_build
+
+  tags:
+    - on-prem
+
+  script:
+    - |
+      run-matlab-build generateReport -continueOnFailure
+
+  artifacts:
+    paths:
+      - PA_Results/
+      - GeneratedArtifacts/
+      - ProcessAdvisorReport.pdf
+
+    reports:
+      junit:
+        - PA_Results/junit/*.xml
+
+    expire_in:
+      90 days
 

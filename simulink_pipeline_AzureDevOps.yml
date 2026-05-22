@@ -23,7 +23,7 @@ variables:
   PATH_TO_Polyspace: '/opt/matlab/polyspace'
   blobServiceConnection: '48f723ab-d17e-47cf-9ea5-5db02b39534a'
   StorageWebLink: 'https://sko2026.z13.web.core.windows.net/'
-  StorageAccountKey: '811YAHDjTww7UEYXfqc8Th1EeXk02bH9pdRPjxPUGtRcm+WIeXtEB4kkZ+gPq0XxsH7SLVdcAnlf+AStRdUbTw=='
+  StorageAccountKey: $(STORAGE_ACCOUNT_KEY)
 
 stages:
   - stage:

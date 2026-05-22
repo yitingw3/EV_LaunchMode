@@ -1,0 +1,224 @@
+
+# Azure DevOps pipeline demonstrating ALL MATLAB extension tasks:
+#   InstallMATLAB@1, RunMATLABCommand@1, RunMATLABTests@1, RunMATLABBuild@1
+# This pipeline uses the MathWorks MATLAB Azure DevOps extension from Visual Studio Marketplace.
+
+trigger:
+  branches:
+    include:
+      - main
+
+pr:
+  branches:
+    include:
+      - main
+
+variables:
+  MATLAB_RELEASE: 'R2025b'
+
+stages:
+  # Stage 1: Demonstrates RunMATLABCommand
+  - stage: Run_MATLAB_Command
+    displayName: "Run MATLAB Command - Model Standards"
+    jobs:
+      - job: ModelStandards
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          - checkout: self
+            fetchDepth: 2
+
+          # Demonstrates: InstallMATLAB@1
+          - task: InstallMATLAB@1
+            displayName: "Install MATLAB"
+            inputs:
+              release: $(MATLAB_RELEASE)
+              products: >
+                Simulink
+                Stateflow
+                Simulink_Test
+                Simulink_Coverage
+                Simulink_Check
+                CI/CD_Automation_for_Simulink_Check
+                MATLAB_Coder
+                Simulink_Coder
+                Embedded_Coder
+                Simscape
+                Simscape_Electrical
+                Simscape_Battery
+                Simulink_Report_Generator
+                MATLAB_Report_Generator
+                AUTOSAR_Blockset
+                Powertrain_Blockset
+                System_Composer
+
+          - bash: |
+              sudo apt-get install -y xvfb
+              Xvfb :99 &
+              echo "##vso[task.setvariable variable=DISPLAY]:99"
+            displayName: "Start Display Server"
+
+          # Demonstrates: RunMATLABCommand@1
+          - task: RunMATLABCommand@1
+            displayName: "Check Modeling Standards"
+            inputs:
+              command: |
+                openProject(pwd);
+                runprocess( ...
+                    Tasks = {'padv.builtin.task.RunModelStandards|sl_model_file|EV_2Motor_Controllers|02_BMS_Models/BMS_Software.slx', ...
+                             'padv.builtin.task.RunModelStandards|sl_model_file|EV_2Motor_Controllers|03_VCU_Models/VCU_Software.slx'}, ...
+                    Process = 'CIPipeline', ...
+                    Force = false, ...
+                    ExitInBatchMode = false, ...
+                    RerunFailedTasks = true, ...
+                    RerunErroredTasks = true, ...
+                    GenerateJUnitForProcess = true);
+
+          - task: PublishTestResults@2
+            displayName: "Publish Test Results"
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: "PA_Results/junit/*.xml"
+              searchFolder: $(System.DefaultWorkingDirectory)
+
+          - task: PublishPipelineArtifact@1
+            displayName: "Upload Artifacts"
+            condition: succeededOrFailed()
+            inputs:
+              targetPath: $(System.DefaultWorkingDirectory)/PA_Results
+              artifact: ModelStandards_Results
+              publishLocation: pipeline
+
+
+  # Stage 2: Demonstrates RunMATLABTests
+  - stage: Run_MATLAB_Tests
+    displayName: "Run MATLAB Tests"
+    dependsOn: Run_MATLAB_Command
+    jobs:
+      - job: SimulinkTests
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          - checkout: self
+            fetchDepth: 2
+
+          - task: InstallMATLAB@1
+            displayName: "Install MATLAB"
+            inputs:
+              release: $(MATLAB_RELEASE)
+              products: >
+                Simulink
+                Stateflow
+                Simulink_Test
+                Simulink_Coverage
+                Simulink_Check
+                Simscape
+                Simscape_Electrical
+                Simscape_Battery
+                AUTOSAR_Blockset
+                Powertrain_Blockset
+                System_Composer
+
+          - bash: |
+              sudo apt-get install -y xvfb
+              Xvfb :99 &
+              echo "##vso[task.setvariable variable=DISPLAY]:99"
+            displayName: "Start Display Server"
+
+          # Demonstrates: RunMATLABTests@1
+          - task: RunMATLABTests@1
+            displayName: "Run Simulink Tests"
+            inputs:
+              selectByFolder: |
+                01_System_Model/Tests
+                02_BMS_Models/Tests
+                03_VCU_Models/Tests
+              sourceFolder: |
+                01_System_Model
+                02_BMS_Models
+                03_VCU_Models
+              testResultsJUnit: test-results/results.xml
+              testResultsPDF: test-results/results.pdf
+              codeCoverageCobertura: test-results/coverage.xml
+
+          - task: PublishTestResults@2
+            displayName: "Publish Test Results"
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: "test-results/results.xml"
+              searchFolder: $(System.DefaultWorkingDirectory)
+
+          - task: PublishPipelineArtifact@1
+            displayName: "Upload Test Artifacts"
+            condition: succeededOrFailed()
+            inputs:
+              targetPath: $(System.DefaultWorkingDirectory)/test-results
+              artifact: Test_Results
+              publishLocation: pipeline
+
+
+  # Stage 3: Demonstrates RunMATLABBuild
+  - stage: Run_MATLAB_Build
+    displayName: "Run MATLAB Build - Full Pipeline"
+    dependsOn: Run_MATLAB_Tests
+    jobs:
+      - job: BuildPipeline
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          - checkout: self
+            fetchDepth: 2
+
+          - task: InstallMATLAB@1
+            displayName: "Install MATLAB"
+            inputs:
+              release: $(MATLAB_RELEASE)
+              products: >
+                Simulink
+                Stateflow
+                Simulink_Test
+                Simulink_Coverage
+                Simulink_Check
+                CI/CD_Automation_for_Simulink_Check
+                MATLAB_Coder
+                Simulink_Coder
+                Embedded_Coder
+                Simscape
+                Simscape_Electrical
+                Simscape_Battery
+                Simulink_Report_Generator
+                MATLAB_Report_Generator
+                AUTOSAR_Blockset
+                Powertrain_Blockset
+                System_Composer
+
+          - bash: |
+              sudo apt-get install -y xvfb
+              Xvfb :99 &
+              echo "##vso[task.setvariable variable=DISPLAY]:99"
+            displayName: "Start Display Server"
+
+          # Demonstrates: RunMATLABBuild@1
+          - task: RunMATLABBuild@1
+            displayName: "Run Full Build Pipeline"
+            inputs:
+              tasks: "generateReport"
+              buildOptions: "-continueOnFailure"
+
+          - task: PublishTestResults@2
+            displayName: "Publish Build Test Results"
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: "PA_Results/junit/*.xml"
+              searchFolder: $(System.DefaultWorkingDirectory)
+
+          - task: PublishPipelineArtifact@1
+            displayName: "Upload Build Artifacts"
+            condition: succeededOrFailed()
+            inputs:
+              targetPath: $(System.DefaultWorkingDirectory)
+              artifact: Build_Results
+              publishLocation: pipeline
